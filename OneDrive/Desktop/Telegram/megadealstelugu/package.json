@@ -1,0 +1,37 @@
+{
+  "name": "megadealstelugu",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "seed": "node scripts/seed-simple.js",
+    "deploy": "firebase deploy --only hosting:megadealstelugu --project=telegram-6d3f0",
+    "deploy:firestore": "firebase deploy --only firestore --project=telegram-6d3f0",
+    "deploy:all": "firebase deploy --project=telegram-6d3f0"
+  },
+  "dependencies": {
+    "@formatjs/intl-localematcher": "^0.8.1",
+    "clsx": "^2.1.1",
+    "firebase": "^10.14.1",
+    "firebase-admin": "^12.1.0",
+    "negotiator": "^1.0.0",
+    "next": "^14.2.35",
+    "openai": "^4.47.1",
+    "react": "^18",
+    "react-dom": "^18"
+  },
+  "devDependencies": {
+    "@types/negotiator": "^0.6.4",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "dotenv": "^17.3.1",
+    "eslint": "^4.1.1",
+    "eslint-config-next": "^0.2.4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5"
+  }
+}

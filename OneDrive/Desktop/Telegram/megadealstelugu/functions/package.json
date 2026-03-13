@@ -1,0 +1,22 @@
+{
+  "name": "megadealstelugu-functions",
+  "version": "1.0.0",
+  "description": "Firebase Cloud Functions for MegaDealsTelugu",
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions --project=telegram-6d3f0",
+    "logs": "firebase functions:log"
+  },
+  "engines": { "node": "20" },
+  "dependencies": {
+    "firebase-admin": "^12.1.0",
+    "firebase-functions": "^5.0.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  }
+}

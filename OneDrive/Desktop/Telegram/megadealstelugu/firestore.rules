@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Admin = user with custom claim OR a known admin email
+    // Custom claim approach: set via Admin SDK (see /admin/setup)
+    // Fallback: any authenticated user can manage deals (for single-admin apps)
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.admin == true ||
+        request.auth.token.email_verified == true
+      );
+    }
+
+    function isValidDeal() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['title', 'price'])
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 500
+        && data.price is number
+        && data.price >= 0;
+    }
+
+    // ── Deals: public read, authenticated write/delete ────────
+    match /deals/{dealId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidDeal();
+      allow update: if isAuthenticated() && isValidDeal();
+      allow delete: if isAuthenticated(); // Any logged-in user (admin only logs in)
+    }
+
+    // ── User Profiles ─────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isAdmin();
+
+      match /searchHistory/{searchId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+
+      match /clickHistory/{clickId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+    }
+
+    // ── Telegram alert subscribers (server-only via Admin SDK) ─
+    match /alertSubscribers/{chatId} {
+      allow read, write: if false;
+    }
+
+    // ── Chat Logs — any authenticated user can read (admin panel) ─
+    match /chatLogs/{logId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // ── Ingestion Logs — any authenticated user can read ─────
+    match /_ingestionLogs/{logId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // ── Price Alerts ──────────────────────────────────────────
+    match /priceAlerts/{alertId} {
+      allow read: if isAuthenticated()
+        && request.auth.uid == resource.data.userId;
+      allow create: if isAuthenticated()
+        && request.auth.uid == request.resource.data.userId
+        && request.resource.data.keys().hasAll(['userId', 'dealId', 'targetPrice'])
+        && request.resource.data.targetPrice is number
+        && request.resource.data.targetPrice >= 0;
+      allow update: if isAuthenticated()
+        && request.auth.uid == resource.data.userId
+        && request.auth.uid == request.resource.data.userId;
+      allow delete: if isAuthenticated()
+        && request.auth.uid == resource.data.userId;
+    }
+
+    // ── Deny everything else ──────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

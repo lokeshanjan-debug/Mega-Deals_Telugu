@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // NOTE: Static export enabled for Firebase Hosting.
-  output: 'export',
+//  output: 'export',
 
   // Match Firebase Hosting trailingSlash: false
   trailingSlash: false,
